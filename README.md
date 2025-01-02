@@ -134,6 +134,10 @@ Die Instanz erstellt keine eigenen Variablenprofile.
 
 ## 7. Versions-Historie
 
+- 1.7 @ 02.01.2025 14:28
+  - interne Änderung
+  - update submodule CommonStubs
+
 - 1.6 @ 21.02.2024 11:10
   - Fix: Absicherung des Zugriffs auf fehlende Variablen
   - update submodule CommonStubs
