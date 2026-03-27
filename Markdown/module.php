@@ -180,9 +180,10 @@ class Markdown extends IPSModule
             'type'    => 'ExpansionPanel',
             'items'   => [
                 [
-                    'type'    => 'ValidationTextBox',
-                    'name'    => 'hook',
-                    'caption' => 'Name'
+                    'type'     => 'ValidationTextBox',
+                    'name'     => 'hook',
+                    'validate' => $this->RegexpPattern('hook', true),
+                    'caption'  => 'Name'
                 ],
                 [
                     'type'    => 'ValidationTextBox',
