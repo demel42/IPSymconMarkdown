@@ -134,6 +134,10 @@ Die Instanz erstellt keine eigenen Variablenprofile.
 
 ## 7. Versions-Historie
 
+- 1.9 @ 11.05.2026 15:02
+  - Fix: Änderung von deprecated php code
+  - update submodule CommonStubs
+
 - 1.8 @ 27.03.2026 14:27
   - Verbesserung: Absicherung der Eingabe des WebHook durch einen regulären Ausdruck
   - Fix: Anpassung für IPS 9
