@@ -134,7 +134,7 @@ Die Instanz erstellt keine eigenen Variablenprofile.
 
 ## 7. Versions-Historie
 
-- 1.9 @ 11.05.2026 15:02
+- 1.9 @ 11.05.2026 15:02 
   - Fix: Änderung von deprecated php code
   - update submodule CommonStubs
 
