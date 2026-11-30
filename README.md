@@ -82,7 +82,7 @@ _[3]_: optionale Angabe eines Titels des Editors, wird hier nichts angegeben, wi
 
 _[4]_: Erklärung der Optionen siehe in [Github](https://github.com/erusev/parsedown#readme) bzw. im [Tutorial](https://github.com/erusev/parsedown/wiki/Tutorial:-Get-Started).
 
-_[5]_: Erklärung der Konfiguration siehe in [Github](https://github.com/sparksuite/simplemde-markdown-editor).
+_[5]_: Erklärung der Konfiguration siehe in [Github](https://github.com/Ionaru/easy-markdown-editor#configuration).
 
 ##### Markdown-Editor
 
@@ -130,7 +130,7 @@ Die Instanz erstellt keine eigenen Variablenprofile.
 
 ### Quellen
 - [Parsedown - Better Markdown Parser in PHP](https://github.com/erusev/parsedown.git)
-- der eingebundene Javascript-basierter Editor ist der [SimpleMDE](https://github.com/sparksuite/simplemde-markdown-editor)
+- der eingebundene Javascript-basierte Editor ist [EasyMDE](https://github.com/Ionaru/easy-markdown-editor) (Nachfolger von [SimpleMDE](https://github.com/sparksuite/simplemde-markdown-editor))
 
 ## 7. Versions-Historie
 

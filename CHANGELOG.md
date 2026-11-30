@@ -1,6 +1,7 @@
 # Versions-Historie
 
-- 1.10 @ 30.11.2026 08:58
+- 1.10 @ 30.11.2026 09:09
+  - Änderung: Markdown-Editor von SimpleMDE (seit 2016 nicht mehr gepflegt) auf den Nachfolger EasyMDE 2.21.0 umgestellt; Editor und highlight.js werden mit fester Version und Integritätsprüfung (SRI) geladen
   - Fix: Markdown-Editor lädt/speichert über den konfigurierten Webhook (bisher fest "/hook/Markdown", ein geänderter Webhook-Pfad funktionierte nicht)
   - Änderung: Feld für den Webhook in der Konfiguration heißt jetzt "Webhook-Pfad" (statt "Bezeichnung")
   - Fix: Markdown-Editor gegen Einschleusen von Code über die Webhook-Parameter abgesichert (XSS)

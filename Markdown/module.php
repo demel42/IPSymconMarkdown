@@ -664,11 +664,14 @@ class Markdown extends IPSModule
         $html .= '        <meta charset="utf-8" />' . PHP_EOL;
         $html .= '        <title>IP-Symcon - Markdown-Editor</title>' . PHP_EOL;
 
-        $html .= '        <link rel="stylesheet" href="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.css">' . PHP_EOL;
-        $html .= '        <script src="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.js"></script>' . PHP_EOL;
+        // Editor (EasyMDE, Nachfolger von SimpleMDE) und Syntax-Highlighting mit fester Version und SRI-Hash
+        $html .= '        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/easymde.min.css" integrity="sha384-ZoLYv3S+AsZX+zhbN1D1+WPpc8f+DmLfxfgw+qn0Nq8wJPOYQQXEW5ZrRhcGozlG" crossorigin="anonymous">' . PHP_EOL;
+        $html .= '        <script src="https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/easymde.min.js" integrity="sha384-mTM6vzy+/UiHrMBClNGViM9qEv0/26iCGqpJKhSzdnjrxbKjO3vkT62ujXQ8B5iv" crossorigin="anonymous"></script>' . PHP_EOL;
 
-        $html .= '        <link rel="stylesheet" href="https://cdn.jsdelivr.net/highlight.js/latest/styles/github.min.css">' . PHP_EOL;
-        $html .= '        <script src="https://cdn.jsdelivr.net/highlight.js/latest/highlight.min.js"></script>' . PHP_EOL;
+        if ($opt_codeSyntaxHighlighting) {
+            $html .= '        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/github.min.css" integrity="sha384-eFTL69TLRZTkNfYZOLM+G04821K1qZao/4QLJbet1pP4tcF+fdXq/9CdqAbWRl/L" crossorigin="anonymous">' . PHP_EOL;
+            $html .= '        <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/highlight.min.js" integrity="sha384-wjfDDhOPPdjtva8vWBhWeVprSpmxisEu5aYT3q1JyACqXpdKpo3PWZTMVq24MBix" crossorigin="anonymous"></script>' . PHP_EOL;
+        }
 
         $html .= '        <style>' . PHP_EOL;
         $html .= '            h3     { font-family: "Open Sans", sans-serif; font-size: 24px; }' . PHP_EOL;
@@ -714,7 +717,7 @@ class Markdown extends IPSModule
         $html .= '        </table>' . PHP_EOL;
 
         $html .= '        <script>' . PHP_EOL;
-        $html .= '            var simplemde = new SimpleMDE({' . PHP_EOL;
+        $html .= '            var easymde = new EasyMDE({' . PHP_EOL;
         $html .= '                    element: document.getElementById("text"),' . PHP_EOL;
         $html .= '                    spellChecker: ' . $this->bool2str($opt_spellChecker) . ',' . PHP_EOL;
         $html .= '                    renderingConfig: { ' . PHP_EOL;
@@ -730,7 +733,7 @@ class Markdown extends IPSModule
         $html .= '                        if ((xhr.status === 200) && (xhr.readyState === 4)) {' . PHP_EOL;
         $html .= '                            var data = xhr.responseText;' . PHP_EOL;
         $html .= '                            var jdata = JSON.parse(data);' . PHP_EOL;
-        $html .= '                            simplemde.value(jdata.text);' . PHP_EOL;
+        $html .= '                            easymde.value(jdata.text);' . PHP_EOL;
         $html .= '                            if (elem = document.getElementById("timestamp"))' . PHP_EOL;
         $html .= '                                elem.textContent = ' . json_encode($this->Translate('As of') . ': ', $jsFlags) . ' + jdata.timestamp;' . PHP_EOL;
         $html .= '                        }' . PHP_EOL;
@@ -742,7 +745,7 @@ class Markdown extends IPSModule
 
         $html .= '            document.getElementById("save").addEventListener("click",function() {' . PHP_EOL;
         $html .= '                    var jdata = {' . PHP_EOL;
-        $html .= '                            "text": simplemde.value(),' . PHP_EOL;
+        $html .= '                            "text": easymde.value(),' . PHP_EOL;
         $html .= '                        };' . PHP_EOL;
         $html .= '                    var data = JSON.stringify(jdata);' . PHP_EOL;
         $html .= '                    console.log("save: url=" +  save_url + ", jdata: ", jdata);' . PHP_EOL;
