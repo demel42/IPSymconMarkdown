@@ -12,8 +12,10 @@
   - Fix: Tippfehler in Fehlermeldung und README
   - Änderung: neue Einträge in der Liste haben als Variable "kein Objekt" (1) statt 0 vorbelegt
   - interne Änderungen: Versions-Historie aus README in CHANGELOG.md verschoben, fortlaufende Build-Nummer, Code-Bereinigung
+    - GitHub-Action (Style-Check) entfernt
   - update submodule CommonStubs
     - GetArrayElem(): Default wird zurückgeliefert, wenn ein Pfad nicht gefunden wird
+    - GitHub-Action und Submodul .style entfernt
 
 - 1.9 @ 11.05.2026 15:02
   - Fix: Änderung von deprecated php code
