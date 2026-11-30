@@ -191,7 +191,7 @@ class Markdown extends IPSModule
                     'type'     => 'ValidationTextBox',
                     'name'     => 'hook',
                     'validate' => $this->RegexpPattern('hook', true),
-                    'caption'  => 'Name'
+                    'caption'  => 'Webhook path'
                 ],
                 [
                     'type'    => 'ValidationTextBox',
@@ -558,8 +558,16 @@ class Markdown extends IPSModule
                 $data = file_get_contents('php://input');
                 $this->SendDebug(__FUNCTION__, '... got data="' . $data . '"', 0);
 
-                $jdata = json_decode($data, true);
-                $markdown = $jdata['text'];
+                $markdown = null;
+                $jdata = @json_decode((string) $data, true);
+                if ($jdata != false) {
+                    $markdown = $jdata['text'] ?? null;
+                }
+                if (is_string($markdown) == false) {
+                    $this->SendDebug(__FUNCTION__, '.... invalid data, missing "text"', 0);
+                    http_response_code(400);
+                    die('Invalid data!');
+                }
                 $this->SendDebug(__FUNCTION__, '... markdown="' . $markdown . '"', 0);
                 SetValueString($markdown_varID, $markdown);
 
@@ -693,16 +701,24 @@ class Markdown extends IPSModule
         $html .= '            p      { font-family: "Open Sans", sans-serif; font-size: 12px; }' . PHP_EOL;
         $html .= '        </style>' . PHP_EOL;
 
+        // IDs nur numerisch und URLs als JS-Literal einbetten (Schutz gegen XSS über die Hook-Parameter)
+        $markdown_varID = (int) $markdown_varID;
+        $html_varID = $this->IsValidID((int) $html_varID) ? (int) $html_varID : 0;
+        $jsFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES;
+        // relativ zur Editor-URL (<hook>/editor), damit der konfigurierte Hook der Instanz verwendet wird
+        $load_url = 'load?markdown_varID=' . $markdown_varID;
+        $save_url = 'save?markdown_varID=' . $markdown_varID . '&html_varID=' . $html_varID;
+
         $html .= '        <script>' . PHP_EOL;
-        $html .= '            var load_url = "../../hook/Markdown/load?markdown_varID=' . $markdown_varID . '"' . PHP_EOL;
-        $html .= '            var save_url = "../../hook/Markdown/save?markdown_varID=' . $markdown_varID . '&html_varID=' . $html_varID . '"' . PHP_EOL;
+        $html .= '            var load_url = ' . json_encode($load_url, $jsFlags) . PHP_EOL;
+        $html .= '            var save_url = ' . json_encode($save_url, $jsFlags) . PHP_EOL;
         $html .= '        </script>' . PHP_EOL;
         $html .= '    </head>' . PHP_EOL;
         $html .= '    <body>' . PHP_EOL;
         $html .= '        <table width=100%>' . PHP_EOL;
         $html .= '            <tr>' . PHP_EOL;
         $html .= '                <td style="text-align: center; vertical-align: top">' . PHP_EOL;
-        $html .= '                    <h3>' . $header . '</h3>' . PHP_EOL;
+        $html .= '                    <h3>' . htmlspecialchars($header, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h3>' . PHP_EOL;
         $html .= '                </td>' . PHP_EOL;
         $html .= '            </tr>' . PHP_EOL;
         $html .= '        </table>' . PHP_EOL;

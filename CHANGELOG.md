@@ -1,0 +1,51 @@
+# Versions-Historie
+
+- 1.10 @ 30.11.2026 08:50
+  - Fix: Markdown-Editor lädt/speichert über den konfigurierten Webhook (bisher fest "/hook/Markdown", ein geänderter Webhook-Pfad funktionierte nicht)
+  - Änderung: Feld für den Webhook in der Konfiguration heißt jetzt "Webhook-Pfad" (statt "Bezeichnung")
+  - Fix: Markdown-Editor gegen Einschleusen von Code über die Webhook-Parameter abgesichert (XSS)
+  - Fix: Speichern im Editor prüft die übergebenen Daten (kein Absturz bei leerem/ungültigem Inhalt)
+  - interne Änderungen: Versions-Historie aus README in CHANGELOG.md verschoben, fortlaufende Build-Nummer
+  - update submodule CommonStubs
+    - GetArrayElem(): Default wird zurückgeliefert, wenn ein Pfad nicht gefunden wird
+
+- 1.9 @ 11.05.2026 15:02
+  - Fix: Änderung von deprecated php code
+  - update submodule CommonStubs
+
+- 1.8 @ 27.03.2026 14:27
+  - Änderung: Absicherung der Eingabe des WebHook durch einen regulären Ausdruck
+  - Fix: Anpassung für IPS 9
+  - interne Änderung
+  - update submodule CommonStubs
+
+- 1.7 @ 02.01.2025 14:28
+  - interne Änderung
+  - update submodule CommonStubs
+
+- 1.6 @ 21.02.2024 11:10
+  - Fix: Absicherung des Zugriffs auf fehlende Variablen
+  - update submodule CommonStubs
+
+- 1.5 @ 06.02.2024 09:46
+  - Änderung: Angleichung interner Bibliotheken anlässlich IPS 7
+  - update submodule CommonStubs
+
+- 1.4 @ 03.11.2023 11:06
+  - Neu: Ermittlung von Speicherbedarf und Laufzeit (aktuell und für 31 Tage) und Anzeige im Panel "Information"
+  - update submodule CommonStubs
+
+- 1.3 @ 04.07.2023 14:44
+  - Vorbereitung auf IPS 7 / PHP 8.2
+  - update submodule CommonStubs
+    - Absicherung bei Zugriff auf Objekte und Inhalte
+
+- 1.2 @ 24.10.2022 10:20
+  - Neu: Markdown-Editor kann direkt von der Instanz-Konfiguration ausgerufen werden
+  - Neu: Konfiguration des Markdown-Editors
+
+- 1.1 @ 21.10.2022 17:41
+  - Neu: Einbindung eines Markdown-Editors, der Webhook aufgerufen werden kann
+
+- 1.0 @ 19.10.2022 16:48
+  - Initiale Version
