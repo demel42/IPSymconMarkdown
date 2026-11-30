@@ -1,11 +1,15 @@
 # Versions-Historie
 
-- 1.10 @ 30.11.2026 08:50
+- 1.10 @ 30.11.2026 08:54
   - Fix: Markdown-Editor lädt/speichert über den konfigurierten Webhook (bisher fest "/hook/Markdown", ein geänderter Webhook-Pfad funktionierte nicht)
   - Änderung: Feld für den Webhook in der Konfiguration heißt jetzt "Webhook-Pfad" (statt "Bezeichnung")
   - Fix: Markdown-Editor gegen Einschleusen von Code über die Webhook-Parameter abgesichert (XSS)
   - Fix: Speichern im Editor prüft die übergebenen Daten (kein Absturz bei leerem/ungültigem Inhalt)
-  - interne Änderungen: Versions-Historie aus README in CHANGELOG.md verschoben, fortlaufende Build-Nummer
+  - Änderung: Passwort für den Webhook wird als Passwortfeld (verdeckt) eingegeben, Vergleich der Zugangsdaten in konstanter Zeit
+  - Änderung: Texte des Markdown-Editors übersetzbar
+  - Fix: Absicherung bei fehlerhafter/unvollständiger Liste der Einträge
+  - Fix: Tippfehler in Fehlermeldung und README
+  - interne Änderungen: Versions-Historie aus README in CHANGELOG.md verschoben, fortlaufende Build-Nummer, Code-Bereinigung
   - update submodule CommonStubs
     - GetArrayElem(): Default wird zurückgeliefert, wenn ein Pfad nicht gefunden wird
 

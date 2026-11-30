@@ -75,11 +75,11 @@ class Markdown extends IPSModule
             $r[] = $this->Translate('Webhook is already used');
         }
 
-        $items = json_decode($this->ReadPropertyString('items'), true);
-        for ($idx = 1; $idx <= count($items); $idx++) {
-            $item = $items[$idx - 1];
+        $items = $this->GetItems();
+        foreach ($items as $i => $item) {
+            $idx = $i + 1;
 
-            $markdown_varID = $item['markdown_varID'];
+            $markdown_varID = $item['markdown_varID'] ?? 1;
             if (IPS_VariableExists($markdown_varID)) {
                 $var = IPS_GetVariable($markdown_varID);
                 $varType = $var['VariableType'];
@@ -92,7 +92,7 @@ class Markdown extends IPSModule
                 $r[] = $this->TranslateFormat('Markdown variable of item {$idx} isn\'t specified', ['{$idx}' => $idx]);
             }
 
-            $html_varID = $item['html_varID'];
+            $html_varID = $item['html_varID'] ?? 1;
 
             if (IPS_VariableExists($html_varID)) {
                 $var = IPS_GetVariable($html_varID);
@@ -108,6 +108,27 @@ class Markdown extends IPSModule
         }
 
         return $r;
+    }
+
+    private function GetItems()
+    {
+        $items = @json_decode($this->ReadPropertyString('items'), true);
+        if (is_array($items) == false) {
+            $this->SendDebug(__FUNCTION__, 'invalid property "items"', 0);
+            $items = [];
+        }
+        return array_values($items);
+    }
+
+    // Index des Eintrags zur Markdown-Variable, false falls nicht konfiguriert
+    private function FindItem(array $items, $markdown_varID)
+    {
+        foreach ($items as $i => $item) {
+            if ($markdown_varID == ($item['markdown_varID'] ?? 1)) {
+                return $i;
+            }
+        }
+        return false;
     }
 
     public function MessageSink($timestamp, $senderID, $message, $data)
@@ -127,13 +148,13 @@ class Markdown extends IPSModule
         parent::ApplyChanges();
 
         $this->MaintainReferences();
-        $items = json_decode($this->ReadPropertyString('items'), true);
+        $items = $this->GetItems();
         foreach ($items as $item) {
-            $markdown_varID = $item['markdown_varID'];
+            $markdown_varID = $item['markdown_varID'] ?? 1;
             if (IPS_VariableExists($markdown_varID)) {
                 $this->RegisterReference($markdown_varID);
             }
-            $html_varID = $item['html_varID'];
+            $html_varID = $item['html_varID'] ?? 1;
             if (IPS_VariableExists($html_varID)) {
                 $this->RegisterReference($html_varID);
             }
@@ -199,7 +220,7 @@ class Markdown extends IPSModule
                     'caption' => 'User'
                 ],
                 [
-                    'type'    => 'ValidationTextBox',
+                    'type'    => 'PasswordTextBox',
                     'name'    => 'hook_password',
                     'caption' => 'Password'
                 ],
@@ -329,16 +350,16 @@ class Markdown extends IPSModule
             $url .= $hook . '/editor';
 
             $markdown_options = [];
-            $items = json_decode($this->ReadPropertyString('items'), true);
+            $items = $this->GetItems();
             foreach ($items as $item) {
-                $markdown_varID = $item['markdown_varID'];
+                $markdown_varID = $item['markdown_varID'] ?? 1;
                 if (IPS_VariableExists($markdown_varID) == false) {
                     $this->SendDebug(__FUNCTION__, '.... unknown/invalid markdown_varID "' . $markdown_varID . '"', 0);
                     continue;
                 }
                 $v = '?markdown_varID=' . $markdown_varID;
-                $html_varID = $item['html_varID'];
-                if ($html_varID) {
+                $html_varID = $item['html_varID'] ?? 1;
+                if ($this->IsValidID($html_varID)) {
                     $v .= '&html_varID=' . $html_varID;
                 }
 
@@ -397,14 +418,12 @@ class Markdown extends IPSModule
         $hook_user = $this->ReadPropertyString('hook_user');
         $hook_password = $this->ReadPropertyString('hook_password');
         if ($hook_user != '' || $hook_password != '') {
-            if (!isset($_SERVER['PHP_AUTH_USER'])) {
-                $_SERVER['PHP_AUTH_USER'] = '';
-            }
-            if (!isset($_SERVER['PHP_AUTH_PW'])) {
-                $_SERVER['PHP_AUTH_PW'] = '';
-            }
-
-            if (($_SERVER['PHP_AUTH_USER'] != $hook_user) || ($_SERVER['PHP_AUTH_PW'] != $hook_password)) {
+            $auth_user = (string) ($_SERVER['PHP_AUTH_USER'] ?? '');
+            $auth_pw = (string) ($_SERVER['PHP_AUTH_PW'] ?? '');
+            // Vergleich in konstanter Zeit
+            $user_ok = hash_equals($hook_user, $auth_user);
+            $pw_ok = hash_equals($hook_password, $auth_pw);
+            if ($user_ok == false || $pw_ok == false) {
                 header('WWW-Authenticate: Basic Realm="Markdown WebHook"');
                 header('HTTP/1.0 401 Unauthorized');
                 echo 'Authorization required';
@@ -437,15 +456,15 @@ class Markdown extends IPSModule
             die('No command given!');
         }
 
-        $items = json_decode($this->ReadPropertyString('items'), true);
+        $items = $this->GetItems();
 
         $ret = '';
         switch ($command) {
             case 'editor':
                 $this->SendDebug(__FUNCTION__, 'editor ...', 0);
 
-                $markdown_varID = isset($_GET['markdown_varID']) ? $_GET['markdown_varID'] : 0;
-                $html_varID = isset($_GET['html_varID']) ? $_GET['html_varID'] : 0;
+                $markdown_varID = $_GET['markdown_varID'] ?? 1;
+                $html_varID = $_GET['html_varID'] ?? 1;
                 $this->SendDebug(__FUNCTION__, '... markdown_varID=' . $markdown_varID . ', html_varID=' . $html_varID, 0);
 
                 if (IPS_VariableExists($markdown_varID) == false) {
@@ -453,13 +472,8 @@ class Markdown extends IPSModule
                     http_response_code(404);
                     die('Unknown/invalid markdown variable!');
                 }
-                for ($i = 0; $i < count($items); $i++) {
-                    $item = $items[$i];
-                    if ($markdown_varID == $item['markdown_varID']) {
-                        break;
-                    }
-                }
-                if ($i == count($items)) {
+                $i = $this->FindItem($items, $markdown_varID);
+                if ($i === false) {
                     $this->SendDebug(__FUNCTION__, '.... markdown_varID ' . $markdown_varID . ' not found in list', 0);
                     http_response_code(404);
                     die('Markdown variable is not permitted!');
@@ -470,14 +484,14 @@ class Markdown extends IPSModule
                         http_response_code(404);
                         die('unknown/invalid HTML variable!');
                     }
-                    if ($html_varID != $items[$i]['html_varID']) {
+                    if ($html_varID != ($items[$i]['html_varID'] ?? 1)) {
                         $this->SendDebug(__FUNCTION__, '.... html_varID ' . $html_varID . ' matches not markdown_varID', 0);
                         http_response_code(404);
-                        die('HTML variable dont\'t macht markdown_varID!');
+                        die('HTML variable doesn\'t match markdown variable!');
                     }
                 }
 
-                $title = $items[$i]['title'];
+                $title = $items[$i]['title'] ?? '';
                 if ($title == '') {
                     $title = 'Variable ' . $markdown_varID . '(' . IPS_GetName($markdown_varID) . ')';
                 }
@@ -488,7 +502,7 @@ class Markdown extends IPSModule
             case 'load':
                 $this->SendDebug(__FUNCTION__, 'load ...', 0);
 
-                $markdown_varID = isset($_GET['markdown_varID']) ? $_GET['markdown_varID'] : 0;
+                $markdown_varID = $_GET['markdown_varID'] ?? 1;
                 $this->SendDebug(__FUNCTION__, '... markdown_varID=' . $markdown_varID, 0);
 
                 if (IPS_VariableExists($markdown_varID) == false) {
@@ -496,13 +510,8 @@ class Markdown extends IPSModule
                     http_response_code(404);
                     die('Unknown/invalid markdown variable!');
                 }
-                for ($i = 0; $i < count($items); $i++) {
-                    $item = $items[$i];
-                    if ($markdown_varID == $item['markdown_varID']) {
-                        break;
-                    }
-                }
-                if ($i == count($items)) {
+                $i = $this->FindItem($items, $markdown_varID);
+                if ($i === false) {
                     $this->SendDebug(__FUNCTION__, '.... markdown_varID ' . $markdown_varID . ' not found in list', 0);
                     http_response_code(404);
                     die('Markdown variable is not permitted!');
@@ -522,8 +531,8 @@ class Markdown extends IPSModule
             case 'save':
                 $this->SendDebug(__FUNCTION__, 'save ...', 0);
 
-                $markdown_varID = isset($_GET['markdown_varID']) ? $_GET['markdown_varID'] : 0;
-                $html_varID = isset($_GET['html_varID']) ? $_GET['html_varID'] : 0;
+                $markdown_varID = $_GET['markdown_varID'] ?? 1;
+                $html_varID = $_GET['html_varID'] ?? 1;
                 $this->SendDebug(__FUNCTION__, '... markdown_varID=' . $markdown_varID . ', html_varID=' . $html_varID, 0);
 
                 if (IPS_VariableExists($markdown_varID) == false) {
@@ -531,13 +540,8 @@ class Markdown extends IPSModule
                     http_response_code(404);
                     die('Unknown/invalid markdown variable!');
                 }
-                for ($i = 0; $i < count($items); $i++) {
-                    $item = $items[$i];
-                    if ($markdown_varID == $item['markdown_varID']) {
-                        break;
-                    }
-                }
-                if ($i == count($items)) {
+                $i = $this->FindItem($items, $markdown_varID);
+                if ($i === false) {
                     $this->SendDebug(__FUNCTION__, '.... markdown_varID ' . $markdown_varID . ' not found in list', 0);
                     http_response_code(404);
                     die('Markdown variable is not permitted!');
@@ -548,10 +552,10 @@ class Markdown extends IPSModule
                         http_response_code(404);
                         die('unknown/invalid HTML variable!');
                     }
-                    if ($html_varID != $items[$i]['html_varID']) {
+                    if ($html_varID != ($items[$i]['html_varID'] ?? 1)) {
                         $this->SendDebug(__FUNCTION__, '.... html_varID ' . $html_varID . ' matches not markdown_varID', 0);
                         http_response_code(404);
-                        die('HTML variable dont\'t macht markdown_varID!');
+                        die('HTML variable doesn\'t match markdown variable!');
                     }
                 }
 
@@ -637,12 +641,12 @@ class Markdown extends IPSModule
 
         $Parsedown = new Parsedown();
 
-        $opt_SafeMode = isset($opts['SafeMode']) ? (bool) $opts['SafeMode'] : $this->ReadPropertyBoolean('opt_SafeMode');
-        $opt_MarkupEscaped = isset($opts['MarkupEscaped']) ? (bool) $opts['MarkupEscaped'] : $this->ReadPropertyBoolean('opt_MarkupEscaped');
-        $opt_BreaksEnabled = isset($opts['BreaksEnabled']) ? (bool) $opts['BreaksEnabled'] : $this->ReadPropertyBoolean('opt_BreaksEnabled');
-        $opt_UrlsLinked = isset($opts['UrlsLinked']) ? (bool) $opts['UrlsLinked'] : $this->ReadPropertyBoolean('opt_UrlsLinked');
-        $opt_Inline = isset($opts['Inline']) ? (bool) $opts['Inline'] : $this->ReadPropertyBoolean('opt_Inline');
-        $opt_HtmlWrapper = isset($opts['HtmlWrapper']) ? (bool) $opts['HtmlWrapper'] : $this->ReadPropertyBoolean('opt_HtmlWrapper');
+        $opt_SafeMode = (bool) ($opts['SafeMode'] ?? $this->ReadPropertyBoolean('opt_SafeMode'));
+        $opt_MarkupEscaped = (bool) ($opts['MarkupEscaped'] ?? $this->ReadPropertyBoolean('opt_MarkupEscaped'));
+        $opt_BreaksEnabled = (bool) ($opts['BreaksEnabled'] ?? $this->ReadPropertyBoolean('opt_BreaksEnabled'));
+        $opt_UrlsLinked = (bool) ($opts['UrlsLinked'] ?? $this->ReadPropertyBoolean('opt_UrlsLinked'));
+        $opt_Inline = (bool) ($opts['Inline'] ?? $this->ReadPropertyBoolean('opt_Inline'));
+        $opt_HtmlWrapper = (bool) ($opts['HtmlWrapper'] ?? $this->ReadPropertyBoolean('opt_HtmlWrapper'));
 
         $Parsedown->setSafeMode($opt_SafeMode);
         $Parsedown->setMarkupEscaped($opt_MarkupEscaped);
@@ -703,7 +707,7 @@ class Markdown extends IPSModule
 
         // IDs nur numerisch und URLs als JS-Literal einbetten (Schutz gegen XSS über die Hook-Parameter)
         $markdown_varID = (int) $markdown_varID;
-        $html_varID = $this->IsValidID((int) $html_varID) ? (int) $html_varID : 0;
+        $html_varID = $this->IsValidID((int) $html_varID) ? (int) $html_varID : 1;
         $jsFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES;
         // relativ zur Editor-URL (<hook>/editor), damit der konfigurierte Hook der Instanz verwendet wird
         $load_url = 'load?markdown_varID=' . $markdown_varID;
@@ -728,8 +732,8 @@ class Markdown extends IPSModule
         $html .= '        <table width=100%>' . PHP_EOL;
         $html .= '            <tr>' . PHP_EOL;
         $html .= '                <td style="text-align: left; vertical-align: bottom">' . PHP_EOL;
-        $html .= '                    <button id="save">Speichern</button>' . PHP_EOL;
-        $html .= '                    <button id="load">neu Laden</button>' . PHP_EOL;
+        $html .= '                    <button id="save">' . htmlspecialchars($this->Translate('Save'), ENT_QUOTES, 'UTF-8') . '</button>' . PHP_EOL;
+        $html .= '                    <button id="load">' . htmlspecialchars($this->Translate('Reload'), ENT_QUOTES, 'UTF-8') . '</button>' . PHP_EOL;
         $html .= '                </td>' . PHP_EOL;
         $html .= '                <td style="text-align: right; vertical-align: bottom">' . PHP_EOL;
         $html .= '                    <div id="timestamp">&nbsp</div>' . PHP_EOL;
@@ -756,7 +760,7 @@ class Markdown extends IPSModule
         $html .= '                            var jdata = JSON.parse(data);' . PHP_EOL;
         $html .= '                            simplemde.value(jdata.text);' . PHP_EOL;
         $html .= '                            if (elem = document.getElementById("timestamp"))' . PHP_EOL;
-        $html .= '                                elem.innerHTML = "Stand:&nbsp" + jdata.timestamp;' . PHP_EOL;
+        $html .= '                                elem.textContent = ' . json_encode($this->Translate('As of') . ': ', $jsFlags) . ' + jdata.timestamp;' . PHP_EOL;
         $html .= '                        }' . PHP_EOL;
         $html .= '                    }' . PHP_EOL;
         $html .= '                xhr.send();' . PHP_EOL;
@@ -779,7 +783,7 @@ class Markdown extends IPSModule
         $html .= '                                var jdata = JSON.parse(data);' . PHP_EOL;
         $html .= '                                if (jdata.status != "OK") {' . PHP_EOL;
         $html .= '                                    console.log("jdata: ", jdata);' . PHP_EOL;
-        $html .= '                                    alert("Fehler beim Speichern");' . PHP_EOL;
+        $html .= '                                    alert(' . json_encode($this->Translate('Error while saving'), $jsFlags) . ');' . PHP_EOL;
         $html .= '                                } else {' . PHP_EOL;
         $html .= '                                    load();' . PHP_EOL;
         $html .= '                                }' . PHP_EOL;

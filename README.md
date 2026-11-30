@@ -33,7 +33,7 @@ Alternativ kann das Modul über [Module Control](https://www.symcon.de/service/d
 
 ### b. Einrichtung in IPS
 
-_Instanz hinzufügen_ anwählen und als Hersteller _(sonstiges)_ sowie als Gerät _Markdown_ auswählen. Dien entstehende Instanz hat keine Eigenschaften.
+_Instanz hinzufügen_ anwählen und als Hersteller _(sonstiges)_ sowie als Gerät _Markdown_ auswählen. Die entstehende Instanz hat keine Eigenschaften.
 
 ## 4. Funktionsreferenz
 
@@ -56,7 +56,7 @@ Als Einstellungen stehen in _opts_ zur Verfügung, Beschreibung siehe _Propertie
 | ... Benutzerkennung        | string  |                | optionale Benutzerkennung zur Authentifizierung |
 | ... Passwort               | string  |                | optionales Passwort zur Authentifizierung |
 |                            |         |                | |
-| Einträge                   | array   |                | Defintion zuässiger Variablen |
+| Einträge                   | array   |                | Definition zulässiger Variablen |
 | ... Markdown-Variable      | integer | 0              | Variable mit dem Markdown-Code _[1]_ |
 | ... HTML-Variable          | integer | 0              | Variable mit dem erzeugten HTML-Code _[2]_ |
 | ... Titel                  | string  |                | Titel zur Anzeige im Markdown-Editor _[3]_ |
@@ -74,11 +74,11 @@ Als Einstellungen stehen in _opts_ zur Verfügung, Beschreibung siehe _Propertie
 | ... spellChecker           | boolean | false          | siehe _[5]_ |
 | ... codeSyntaxHighlighting | boolean | false          | siehe _[5]_ |
 
-_[1]_: Variable vom Typ "String", das den original Markdown-Code enthält
+_[1]_: Variable vom Typ "String", die den original Markdown-Code enthält
 
 _[2]_: Variable vom Typ "String" mit dem Variablenprofil "~HTMLBox", in diese Variablen werden beim Speichern im Editor der in HTML konvertierte Inhalt geschrieben
 
-_[3]_: optionale @ngane eines Titels des Editors, wird hier nichts angegeben, wird die Bezeichnung der Variable ausgegeben.
+_[3]_: optionale Angabe eines Titels des Editors, wird hier nichts angegeben, wird die Bezeichnung der Variable ausgegeben.
 
 _[4]_: Erklärung der Optionen siehe in [Github](https://github.com/erusev/parsedown#readme) bzw. im [Tutorial](https://github.com/erusev/parsedown/wiki/Tutorial:-Get-Started).
 
@@ -90,7 +90,7 @@ Um die Erfassung solcher Texte maximal zu unterstützen kann ein Editor aufgeruf
 
 `<IPSymcon-URL>:<Port>/hook/Markdown/editor?<ID der Markdown-Variable>&<ID der HTML-Variable>`
 
-Es wird überprpft, ob die Markdown-Variable in der Instanz konfiguriert ist und ob die HTML-Variable dazu passt.
+Es wird überprüft, ob die Markdown-Variable in der Instanz konfiguriert ist und ob die HTML-Variable dazu passt.
 Zudem kann der Zugriff auf diesen Webhook per _BasicAuth_ abgesichert werden. Sollte es den Bedarf geben, in einer Installation unterschiedliche Berechtigungen
 zu vergeben, können weitere Instanzen angelegt werden, die getrennt konfiguriert werden.
 
@@ -108,7 +108,7 @@ Aufruf in einem externen Browser-Fenster
 <a href="<IPSymcon-URL>:<Port>/hook/Markdown/editor?markdown_varID=<Markdown-ID>&html_varID=<HTML-ID>"/>Editor</a>
 ```
 
-Anmerkung (aus Erfahrung]: die mit sputzen Klammern gekennzeichneten \<Platzhalter\> müssen natürlich mit den entsprechenden Werten gefüllt werden.
+Anmerkung (aus Erfahrung): die mit spitzen Klammern gekennzeichneten \<Platzhalter\> müssen natürlich mit den entsprechenden Werten gefüllt werden.
 
 #### Aktionen
 

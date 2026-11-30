@@ -36,6 +36,12 @@
 			"__actions__": "",
 			"Open editor": "Editor öffnen",
 
+			"__editor__": "",
+			"Save": "Speichern",
+			"Reload": "neu Laden",
+			"As of": "Stand",
+			"Error while saving": "Fehler beim Speichern",
+
 			"__end__": ""
 		}
 	}
