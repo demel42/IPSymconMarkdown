@@ -131,6 +131,35 @@ class Markdown extends IPSModule
         return false;
     }
 
+    // prüft die per Webhook übergebenen Variablen, bricht bei Fehler mit 404 ab; liefert den Index des Eintrags
+    private function CheckHookVariables(array $items, $markdown_varID, $html_varID)
+    {
+        if (IPS_VariableExists($markdown_varID) == false) {
+            $this->SendDebug(__FUNCTION__, '.... unknown/invalid markdown_varID "' . $markdown_varID . '"', 0);
+            http_response_code(404);
+            die('Unknown/invalid markdown variable!');
+        }
+        $i = $this->FindItem($items, $markdown_varID);
+        if ($i === false) {
+            $this->SendDebug(__FUNCTION__, '.... markdown_varID ' . $markdown_varID . ' not found in list', 0);
+            http_response_code(404);
+            die('Markdown variable is not permitted!');
+        }
+        if (is_null($html_varID) == false && $this->IsValidID($html_varID)) {
+            if (IPS_VariableExists($html_varID) == false) {
+                $this->SendDebug(__FUNCTION__, '.... unknown/invalid html_varID "' . $html_varID . '"', 0);
+                http_response_code(404);
+                die('Unknown/invalid HTML variable!');
+            }
+            if ($html_varID != ($items[$i]['html_varID'] ?? 1)) {
+                $this->SendDebug(__FUNCTION__, '.... html_varID ' . $html_varID . ' doesn\'t match markdown_varID', 0);
+                http_response_code(404);
+                die('HTML variable doesn\'t match markdown variable!');
+            }
+        }
+        return $i;
+    }
+
     public function MessageSink($timestamp, $senderID, $message, $data)
     {
         parent::MessageSink($timestamp, $senderID, $message, $data);
@@ -236,7 +265,7 @@ class Markdown extends IPSModule
             'columns' => [
                 [
                     'name'               => 'markdown_varID',
-                    'add'                => 0,
+                    'add'                => 1,
                     'edit'               => [
                         'type'               => 'SelectVariable',
                         'validVariableTypes' => [VARIABLETYPE_STRING],
@@ -246,7 +275,7 @@ class Markdown extends IPSModule
                 ],
                 [
                     'name'               => 'html_varID',
-                    'add'                => 0,
+                    'add'                => 1,
                     'edit'               => [
                         'type'               => 'SelectVariable',
                         'validVariableTypes' => [VARIABLETYPE_STRING],
@@ -431,7 +460,6 @@ class Markdown extends IPSModule
             }
         }
 
-        $root = realpath(__DIR__);
         $uri = $_SERVER['REQUEST_URI'];
         if (substr($uri, -1) == '/') {
             http_response_code(404);
@@ -442,9 +470,7 @@ class Markdown extends IPSModule
             http_response_code(404);
             die('Hook isn\'t configured!');
         }
-        if (substr($uri, -1) != '/') {
-            $hook .= '/';
-        }
+        $hook .= '/';
         $path = parse_url($uri, PHP_URL_PATH);
         $basename = substr($path, strlen($hook));
         $command = $basename;
@@ -467,29 +493,7 @@ class Markdown extends IPSModule
                 $html_varID = $_GET['html_varID'] ?? 1;
                 $this->SendDebug(__FUNCTION__, '... markdown_varID=' . $markdown_varID . ', html_varID=' . $html_varID, 0);
 
-                if (IPS_VariableExists($markdown_varID) == false) {
-                    $this->SendDebug(__FUNCTION__, '.... unknown/invalid markdown_varID "' . $markdown_varID . '"', 0);
-                    http_response_code(404);
-                    die('Unknown/invalid markdown variable!');
-                }
-                $i = $this->FindItem($items, $markdown_varID);
-                if ($i === false) {
-                    $this->SendDebug(__FUNCTION__, '.... markdown_varID ' . $markdown_varID . ' not found in list', 0);
-                    http_response_code(404);
-                    die('Markdown variable is not permitted!');
-                }
-                if ($this->IsValidID($html_varID)) {
-                    if (IPS_VariableExists($html_varID) == false) {
-                        $this->SendDebug(__FUNCTION__, '.... unknown/invalid html_varID "' . $html_varID . '"', 0);
-                        http_response_code(404);
-                        die('unknown/invalid HTML variable!');
-                    }
-                    if ($html_varID != ($items[$i]['html_varID'] ?? 1)) {
-                        $this->SendDebug(__FUNCTION__, '.... html_varID ' . $html_varID . ' matches not markdown_varID', 0);
-                        http_response_code(404);
-                        die('HTML variable doesn\'t match markdown variable!');
-                    }
-                }
+                $i = $this->CheckHookVariables($items, $markdown_varID, $html_varID);
 
                 $title = $items[$i]['title'] ?? '';
                 if ($title == '') {
@@ -505,17 +509,7 @@ class Markdown extends IPSModule
                 $markdown_varID = $_GET['markdown_varID'] ?? 1;
                 $this->SendDebug(__FUNCTION__, '... markdown_varID=' . $markdown_varID, 0);
 
-                if (IPS_VariableExists($markdown_varID) == false) {
-                    $this->SendDebug(__FUNCTION__, '.... unknown/invalid markdown_varID "' . $markdown_varID . '"', 0);
-                    http_response_code(404);
-                    die('Unknown/invalid markdown variable!');
-                }
-                $i = $this->FindItem($items, $markdown_varID);
-                if ($i === false) {
-                    $this->SendDebug(__FUNCTION__, '.... markdown_varID ' . $markdown_varID . ' not found in list', 0);
-                    http_response_code(404);
-                    die('Markdown variable is not permitted!');
-                }
+                $i = $this->CheckHookVariables($items, $markdown_varID, null);
 
                 $var = IPS_GetVariable($markdown_varID);
                 $timestamp = date('d.m.Y H:i:s', (int) $var['VariableUpdated']);
@@ -535,29 +529,7 @@ class Markdown extends IPSModule
                 $html_varID = $_GET['html_varID'] ?? 1;
                 $this->SendDebug(__FUNCTION__, '... markdown_varID=' . $markdown_varID . ', html_varID=' . $html_varID, 0);
 
-                if (IPS_VariableExists($markdown_varID) == false) {
-                    $this->SendDebug(__FUNCTION__, '.... unknown/invalid markdown_varID "' . $markdown_varID . '"', 0);
-                    http_response_code(404);
-                    die('Unknown/invalid markdown variable!');
-                }
-                $i = $this->FindItem($items, $markdown_varID);
-                if ($i === false) {
-                    $this->SendDebug(__FUNCTION__, '.... markdown_varID ' . $markdown_varID . ' not found in list', 0);
-                    http_response_code(404);
-                    die('Markdown variable is not permitted!');
-                }
-                if ($this->IsValidID($html_varID)) {
-                    if (IPS_VariableExists($html_varID) == false) {
-                        $this->SendDebug(__FUNCTION__, '.... unknown/invalid html_varID "' . $html_varID . '"', 0);
-                        http_response_code(404);
-                        die('unknown/invalid HTML variable!');
-                    }
-                    if ($html_varID != ($items[$i]['html_varID'] ?? 1)) {
-                        $this->SendDebug(__FUNCTION__, '.... html_varID ' . $html_varID . ' matches not markdown_varID', 0);
-                        http_response_code(404);
-                        die('HTML variable doesn\'t match markdown variable!');
-                    }
-                }
+                $i = $this->CheckHookVariables($items, $markdown_varID, $html_varID);
 
                 $data = file_get_contents('php://input');
                 $this->SendDebug(__FUNCTION__, '... got data="' . $data . '"', 0);
@@ -799,6 +771,6 @@ class Markdown extends IPSModule
         $html .= '    </body>' . PHP_EOL;
         $html .= '</html>' . PHP_EOL;
 
-        echo $html;
+        return $html;
     }
 }

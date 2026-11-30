@@ -57,8 +57,8 @@ Als Einstellungen stehen in _opts_ zur Verfügung, Beschreibung siehe _Propertie
 | ... Passwort               | string  |                | optionales Passwort zur Authentifizierung |
 |                            |         |                | |
 | Einträge                   | array   |                | Definition zulässiger Variablen |
-| ... Markdown-Variable      | integer | 0              | Variable mit dem Markdown-Code _[1]_ |
-| ... HTML-Variable          | integer | 0              | Variable mit dem erzeugten HTML-Code _[2]_ |
+| ... Markdown-Variable      | integer | 1              | Variable mit dem Markdown-Code _[1]_ |
+| ... HTML-Variable          | integer | 1              | Variable mit dem erzeugten HTML-Code _[2]_ |
 | ... Titel                  | string  |                | Titel zur Anzeige im Markdown-Editor _[3]_ |
 |                            |         |                | |
 | Parser-Standardwerte       |         |                | |
