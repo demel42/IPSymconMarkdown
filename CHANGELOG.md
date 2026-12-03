@@ -1,5 +1,17 @@
 # Versions-Historie
 
+- 1.10.1 @ 03.12.2026 08:14
+  - Neu: Warnung oben im Formular direkt unter der Titelzeile, solange der Webhook nicht durch Benutzerkennung und Passwort abgesichert ist; das Panel "Zugriff auf Webhook" ist dann aufgeklappt
+  - Neu: "Editor öffnen" übergibt bei abgesichertem Webhook einen zeitlich begrenzten Zugangsschlüssel (8 Stunden) statt nach Benutzerkennung/Passwort zu fragen; funktioniert auch mit Safari/iOS
+  - Fix: Fehler beim Speichern im Editor (z. B. abgelaufene Anmeldung) wird angezeigt statt still ignoriert
+  - Fix: doppelter Schrägstrich in der URL von "Editor öffnen", wenn keine Connect-Adresse verfügbar ist
+  - Änderung: Spaltenbreiten der Liste "Bearbeitbare Elemente" und Breite der Auswahl bei "Editor öffnen" angepasst
+  - Änderung: Zugangsdaten (Webhook-Passwort, Basic Auth, Zugangsschlüssel des Editors) werden im Debug maskiert; im Panel "Information" lassen sie sich für eine begrenzte Zeit einblenden
+  - update submodule CommonStubs
+    - `MaskSecrets()` inkl. optionaler unmaskierter Ausgabe
+    - `GetOAuthState()`, `CheckOAuthState()`, `ClearOAuthState()`, `UnregisterOAuth()`
+    - Fix `UnregisterHook()`
+
 - 1.10 @ 30.11.2026 09:09
   - Änderung: Markdown-Editor von SimpleMDE (seit 2016 nicht mehr gepflegt) auf den Nachfolger EasyMDE 2.21.0 umgestellt; Editor und highlight.js werden mit fester Version und Integritätsprüfung (SRI) geladen
   - Fix: Markdown-Editor lädt/speichert über den konfigurierten Webhook (bisher fest "/hook/Markdown", ein geänderter Webhook-Pfad funktionierte nicht)

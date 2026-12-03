@@ -228,6 +228,18 @@ class Markdown extends IPSModule
             return $formElements;
         }
 
+        $hook_user = $this->ReadPropertyString('hook_user');
+        $hook_password = $this->ReadPropertyString('hook_password');
+        $hook_unprotected = $this->ReadPropertyString('hook') != '' && ($hook_user == '' || $hook_password == '');
+
+        if ($hook_unprotected) {
+            $formElements[] = [
+                'type'    => 'Label',
+                'bold'    => true,
+                'caption' => 'Attention: the webhook is currently not protected by user and password and therefore accessible to anyone (e.g. via the Connect address)!'
+            ];
+        }
+
         $formElements[] = [
             'type'    => 'CheckBox',
             'name'    => 'module_disable',
@@ -235,8 +247,9 @@ class Markdown extends IPSModule
         ];
 
         $formElements[] = [
-            'type'    => 'ExpansionPanel',
-            'items'   => [
+            'type'     => 'ExpansionPanel',
+            'expanded' => $hook_unprotected,
+            'items'    => [
                 [
                     'type'     => 'ValidationTextBox',
                     'name'     => 'hook',
@@ -264,33 +277,33 @@ class Markdown extends IPSModule
             'delete'  => true,
             'columns' => [
                 [
-                    'name'               => 'markdown_varID',
-                    'add'                => 1,
-                    'edit'               => [
+                    'name' => 'markdown_varID',
+                    'add'  => 1,
+                    'edit' => [
                         'type'               => 'SelectVariable',
                         'validVariableTypes' => [VARIABLETYPE_STRING],
                     ],
-                    'caption'            => 'Markdown variable',
-                    'width'              => '500px',
+                    'caption' => 'Markdown variable',
+                    'width'   => '400px',
                 ],
                 [
-                    'name'               => 'html_varID',
-                    'add'                => 1,
-                    'edit'               => [
+                    'name'  => 'html_varID',
+                    'add'   => 1,
+                    'edit'  => [
                         'type'               => 'SelectVariable',
                         'validVariableTypes' => [VARIABLETYPE_STRING],
                     ],
-                    'caption'            => 'HTML variable',
-                    'width'              => '500px',
+                    'caption' => 'HTML variable',
+                    'width'   => '400px',
                 ],
                 [
-                    'name'     => 'title',
-                    'add'      => '',
-                    'edit'     => [
-                        'type'               => 'ValidationTextBox',
+                    'name' => 'title',
+                    'add'  => '',
+                    'edit' => [
+                        'type' => 'ValidationTextBox',
                     ],
-                    'width'    => 'auto',
-                    'caption'  => 'Title',
+                    'width'   => 'auto',
+                    'caption' => 'Title',
                 ],
             ],
             'caption'  => 'Editable items',
@@ -374,9 +387,15 @@ class Markdown extends IPSModule
             $ipsPort = $this->ReadPropertyInteger('ipsPort');
             $url = $this->GetConnectUrl();
             if ($url == false) {
-                $url = 'http://' . ($ipsIP != '' ? $ipsIP : gethostbyname(gethostname())) . ':' . $ipsPort . '/';
+                $url = 'http://' . ($ipsIP != '' ? $ipsIP : gethostbyname(gethostname())) . ':' . $ipsPort;
             }
-            $url .= $hook . '/editor';
+            $url = rtrim($url, '/') . $hook . '/editor';
+
+            // zeitlich begrenzter Zugangsschlüssel statt Benutzer/Passwort in der URL (wird z. B. von Safari/iOS ignoriert)
+            $token = '';
+            if ($this->ReadPropertyString('hook_user') != '' || $this->ReadPropertyString('hook_password') != '') {
+                $token = $this->GetEditorToken();
+            }
 
             $markdown_options = [];
             $items = $this->GetItems();
@@ -390,6 +409,9 @@ class Markdown extends IPSModule
                 $html_varID = $item['html_varID'] ?? 1;
                 if ($this->IsValidID($html_varID)) {
                     $v .= '&html_varID=' . $html_varID;
+                }
+                if ($token != '') {
+                    $v .= '&token=' . $token;
                 }
 
                 $c = IPS_GetLocation($markdown_varID);
@@ -407,6 +429,7 @@ class Markdown extends IPSModule
                         'type'    => 'Select',
                         'options' => $markdown_options,
                         'name'    => 'ent',
+                        'width'   => '500px',
                         'caption' => 'Markdown variable'
                     ],
                     [
@@ -427,7 +450,7 @@ class Markdown extends IPSModule
             ];
         }
 
-        $formActions[] = $this->GetInformationFormAction();
+        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;
@@ -435,8 +458,9 @@ class Markdown extends IPSModule
 
     protected function ProcessHookData()
     {
-        $this->SendDebug(__FUNCTION__, '_SERVER=' . print_r($_SERVER, true), 0);
-        $this->SendDebug(__FUNCTION__, '_GET=' . print_r($_GET, true), 0);
+        $secrets = [$this->ReadPropertyString('hook_password')];
+        $this->SendDebug(__FUNCTION__, '_SERVER=' . $this->MaskSecrets($_SERVER, $secrets), 0);
+        $this->SendDebug(__FUNCTION__, '_GET=' . $this->MaskSecrets($_GET, $secrets), 0);
 
         $module_disable = $this->ReadPropertyBoolean('module_disable');
         if ($module_disable) {
@@ -446,13 +470,20 @@ class Markdown extends IPSModule
 
         $hook_user = $this->ReadPropertyString('hook_user');
         $hook_password = $this->ReadPropertyString('hook_password');
+        $editor_token = '';
         if ($hook_user != '' || $hook_password != '') {
             $auth_user = (string) ($_SERVER['PHP_AUTH_USER'] ?? '');
             $auth_pw = (string) ($_SERVER['PHP_AUTH_PW'] ?? '');
             // Vergleich in konstanter Zeit
             $user_ok = hash_equals($hook_user, $auth_user);
             $pw_ok = hash_equals($hook_password, $auth_pw);
-            if ($user_ok == false || $pw_ok == false) {
+            // alternativ Zugangsschlüssel aus "Editor öffnen"
+            $token = (string) ($_GET['token'] ?? '');
+            $token_ok = $this->CheckEditorToken($token);
+            if ($token_ok) {
+                $editor_token = $token;
+            }
+            if (($user_ok == false || $pw_ok == false) && $token_ok == false) {
                 header('WWW-Authenticate: Basic Realm="Markdown WebHook"');
                 header('HTTP/1.0 401 Unauthorized');
                 echo 'Authorization required';
@@ -501,7 +532,7 @@ class Markdown extends IPSModule
                 }
                 $header = 'Markdown-Editor - ' . $title;
 
-                $ret = $this->GetEditorPage($header, $markdown_varID, $html_varID);
+                $ret = $this->GetEditorPage($header, $markdown_varID, $html_varID, $editor_token);
                 break;
             case 'load':
                 $this->SendDebug(__FUNCTION__, 'load ...', 0);
@@ -651,7 +682,41 @@ class Markdown extends IPSModule
         return $html;
     }
 
-    private function GetEditorPage($header, $markdown_varID, $html_varID)
+    // Zugangsschlüssel für "Editor öffnen": nur im Buffer (geht bei Neustart verloren), bei jedem Öffnen des Formulars wieder 8 Stunden gültig
+    private function GetEditorToken()
+    {
+        $now = time();
+        $token = '';
+        $jtoken = @json_decode($this->GetBuffer('EditorToken'), true);
+        if ($jtoken != false && ($jtoken['until'] ?? 0) > $now) {
+            $token = (string) ($jtoken['token'] ?? '');
+        }
+        if ($token == '') {
+            $token = bin2hex(random_bytes(16));
+            $this->SendDebug(__FUNCTION__, 'new editor token', 0);
+        }
+        $this->SetBuffer('EditorToken', json_encode(['token' => $token, 'until' => $now + 8 * 60 * 60]));
+        return $token;
+    }
+
+    private function CheckEditorToken(string $token)
+    {
+        if ($token == '') {
+            return false;
+        }
+        $jtoken = @json_decode($this->GetBuffer('EditorToken'), true);
+        if ($jtoken == false || ($jtoken['until'] ?? 0) <= time()) {
+            $this->SendDebug(__FUNCTION__, 'no valid editor token', 0);
+            return false;
+        }
+        $ok = hash_equals((string) ($jtoken['token'] ?? ''), $token);
+        if ($ok == false) {
+            $this->SendDebug(__FUNCTION__, 'editor token mismatch', 0);
+        }
+        return $ok;
+    }
+
+    private function GetEditorPage($header, $markdown_varID, $html_varID, $token = '')
     {
         $html = '';
 
@@ -687,6 +752,10 @@ class Markdown extends IPSModule
         // relativ zur Editor-URL (<hook>/editor), damit der konfigurierte Hook der Instanz verwendet wird
         $load_url = 'load?markdown_varID=' . $markdown_varID;
         $save_url = 'save?markdown_varID=' . $markdown_varID . '&html_varID=' . $html_varID;
+        if ($token != '') {
+            $load_url .= '&token=' . rawurlencode($token);
+            $save_url .= '&token=' . rawurlencode($token);
+        }
 
         $html .= '        <script>' . PHP_EOL;
         $html .= '            var load_url = ' . json_encode($load_url, $jsFlags) . PHP_EOL;
@@ -762,6 +831,8 @@ class Markdown extends IPSModule
         $html .= '                                } else {' . PHP_EOL;
         $html .= '                                    load();' . PHP_EOL;
         $html .= '                                }' . PHP_EOL;
+        $html .= '                            } else if (xhr.readyState == 4) {' . PHP_EOL;
+        $html .= '                                alert(' . json_encode($this->Translate('Error while saving'), $jsFlags) . ' + " (HTTP " + xhr.status + ")");' . PHP_EOL;
         $html .= '                            }' . PHP_EOL;
         $html .= '                        }' . PHP_EOL;
         $html .= '                });' . PHP_EOL;

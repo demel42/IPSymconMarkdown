@@ -53,7 +53,7 @@ Als Einstellungen stehen in _opts_ zur Verfügung, Beschreibung siehe _Propertie
 |                            |         |                | |
 | Zugriff zum Webhook        |         |                | |
 | ... Webhook-Pfad           | string  | /hook/Markdown | muss geändert werden, wenn es mehr als eine Instanz gibt |
-| ... Benutzerkennung        | string  |                | optionale Benutzerkennung zur Authentifizierung |
+| ... Benutzerkennung        | string  |                | optionale Benutzerkennung zur Authentifizierung (dringend empfohlen: ohne Benutzerkennung und Passwort ist der Webhook ungeschützt, das Formular weist dann direkt unter der Titelzeile darauf hin) |
 | ... Passwort               | string  |                | optionales Passwort zur Authentifizierung |
 |                            |         |                | |
 | Einträge                   | array   |                | Definition zulässiger Variablen |
@@ -105,7 +105,7 @@ Integriert in die Web-GUI
 Aufruf in einem externen Browser-Fenster
 
 ```
-<a href="<IPSymcon-URL>:<Port>/hook/Markdown/editor?markdown_varID=<Markdown-ID>&html_varID=<HTML-ID>"/>Editor</a>
+<a href="<IPSymcon-URL>:<Port>/hook/Markdown/editor?markdown_varID=<Markdown-ID>&html_varID=<HTML-ID>">Editor</a>
 ```
 
 Anmerkung (aus Erfahrung): die mit spitzen Klammern gekennzeichneten \<Platzhalter\> müssen natürlich mit den entsprechenden Werten gefüllt werden.
@@ -114,7 +114,7 @@ Anmerkung (aus Erfahrung): die mit spitzen Klammern gekennzeichneten \<Platzhalt
 
 | Bezeichnung                | Beschreibung |
 | :------------------------- | :----------- |
-| Editor öffnen              | Editor für die ausgewählte Variable öffnen, dabei wird vorzugsweise die _ipmagic-URL_ verwendet |
+| Editor öffnen              | Editor für die ausgewählte Variable öffnen, dabei wird vorzugsweise die _ipmagic-URL_ verwendet; sind Benutzerkennung/Passwort gesetzt, enthält die URL statt dieser einen zeitlich begrenzten Zugangsschlüssel (`token`, 8 Stunden ab dem letzten Öffnen der Konfiguration, geht bei einem Neustart verloren), sodass der Browser nicht nach den Zugangsdaten fragt |
 
 ### Variablenprofile
 
