@@ -1,5 +1,13 @@
 # Versions-Historie
 
+- 1.11 @ 18.12.2026 15:11
+  - Änderung: Konfigurationsformular: Panel „Protokollierung und Debug“ (Geheimnisse im Debug), Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
+  - Änderung: Mindestversion Symcon 8.0
+  - update submodule CommonStubs
+    - Darstellungen statt Variablenprofilen
+    - Formular: Panel „Protokollierung und Debug“, Modul-Informationen als Dialog und auch im Debug
+    - bestehende Instanzen behalten beim Update die Variablenprofile (über `Migrate()`)
+
 - 1.10.1 @ 03.12.2026 08:14
   - Neu: Warnung oben im Formular direkt unter der Titelzeile, solange der Webhook nicht durch Benutzerkennung und Passwort abgesichert ist; das Panel "Zugriff auf Webhook" ist dann aufgeklappt
   - Neu: "Editor öffnen" übergibt bei abgesichertem Webhook einen zeitlich begrenzten Zugangsschlüssel (8 Stunden) statt nach Benutzerkennung/Passwort zu fragen; funktioniert auch mit Safari/iOS

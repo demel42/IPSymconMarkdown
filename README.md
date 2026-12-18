@@ -1,4 +1,4 @@
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-6.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -21,7 +21,7 @@ Zusätzlich gibt es die Möglichkeit, über einen externen WYSIWYG-Editor solche
 
 ## 2. Voraussetzungen
 
-- IP-Symcon ab Version 6.0
+- IP-Symcon ab Version 8.0
 
 ## 3. Installation
 
@@ -115,6 +115,7 @@ Anmerkung (aus Erfahrung): die mit spitzen Klammern gekennzeichneten \<Platzhalt
 | Bezeichnung                | Beschreibung |
 | :------------------------- | :----------- |
 | Editor öffnen              | Editor für die ausgewählte Variable öffnen, dabei wird vorzugsweise die _ipmagic-URL_ verwendet; sind Benutzerkennung/Passwort gesetzt, enthält die URL statt dieser einen zeitlich begrenzten Zugangsschlüssel (`token`, 8 Stunden ab dem letzten Öffnen der Konfiguration, geht bei einem Neustart verloren), sodass der Browser nicht nach den Zugangsdaten fragt |
+| Experten-Bereich | Modul-Informationen, Ressourcenverbrauch |
 
 ### Variablenprofile
 

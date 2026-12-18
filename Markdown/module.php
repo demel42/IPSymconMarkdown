@@ -363,6 +363,8 @@ class Markdown extends IPSModule
             'caption' => 'Editor configuration',
         ];
 
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements(true));
+
         return $formElements;
     }
 
@@ -373,7 +375,7 @@ class Markdown extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -441,16 +443,15 @@ class Markdown extends IPSModule
             ];
         }
 
-        if ($expert_items != []) {
-            $formActions[] = [
-                'type'      => 'ExpansionPanel',
-                'caption'   => 'Expert area',
-                'expanded'  => false,
-                'items'     => $expert_items,
-            ];
-        }
+        $expert_items[] = $this->GetInformationFormItem();
 
-        $formActions[] = $this->GetInformationFormAction(true);
+        $formActions[] = [
+            'type'      => 'ExpansionPanel',
+            'caption'   => 'Expert area',
+            'expanded'  => false,
+            'items'     => $expert_items,
+        ];
+
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;
