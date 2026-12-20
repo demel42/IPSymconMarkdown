@@ -1,5 +1,13 @@
 # Versions-Historie
 
+- 2.0 @ 20.12.2026 13:33
+  - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
+    - WebHook werden direkt bei Symcon registriert; die bisherigen Einträge in der WebHook-Control werden automatisch entfernt
+  - Änderung: Mindestversion Symcon 8.2
+  - interne Änderungen
+  - update submodule CommonStubs
+    - Unterstützung von `IPSModuleStrict`
+
 - 1.11 @ 18.12.2026 15:11
   - Änderung: Konfigurationsformular: Panel „Protokollierung und Debug“ (Geheimnisse im Debug), Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
   - Änderung: Mindestversion Symcon 8.0

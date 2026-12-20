@@ -7,12 +7,12 @@ require_once __DIR__ . '/../libs/local.php';
 
 require_once __DIR__ . '/../libs/parsedown/Parsedown.php';
 
-class Markdown extends IPSModule
+class Markdown extends IPSModuleStrict
 {
     use Markdown\StubsCommonLib;
     use MarkdownLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -24,7 +24,7 @@ class Markdown extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -57,10 +57,10 @@ class Markdown extends IPSModule
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
 
-    public function Destroy()
+    public function Destroy(): void
     {
         if (IPS_InstanceExists($this->InstanceID) == false) {
-            $this->CleanupHook();
+            $this->CommonCleanupHook();
         }
         parent::Destroy();
     }
@@ -110,7 +110,7 @@ class Markdown extends IPSModule
         return $r;
     }
 
-    private function GetItems()
+    private function GetItems(): array
     {
         $items = @json_decode($this->ReadPropertyString('items'), true);
         if (is_array($items) == false) {
@@ -121,7 +121,7 @@ class Markdown extends IPSModule
     }
 
     // Index des Eintrags zur Markdown-Variable, false falls nicht konfiguriert
-    private function FindItem(array $items, $markdown_varID)
+    private function FindItem(array $items, $markdown_varID): int|string|false
     {
         foreach ($items as $i => $item) {
             if ($markdown_varID == ($item['markdown_varID'] ?? 1)) {
@@ -160,19 +160,19 @@ class Markdown extends IPSModule
         return $i;
     }
 
-    public function MessageSink($timestamp, $senderID, $message, $data)
+    public function MessageSink(int $timestamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($timestamp, $senderID, $message, $data);
 
         if ($message == IPS_KERNELMESSAGE && $data[0] == KR_READY) {
             $hook = $this->ReadPropertyString('hook');
             if ($hook != '') {
-                $this->RegisterHook($hook);
+                $this->CommonRegisterHook($hook);
             }
         }
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -215,7 +215,7 @@ class Markdown extends IPSModule
         if (IPS_GetKernelRunlevel() == KR_READY) {
             $hook = $this->ReadPropertyString('hook');
             if ($hook != '') {
-                $this->RegisterHook($hook);
+                $this->CommonRegisterHook($hook);
             }
         }
     }
@@ -457,7 +457,7 @@ class Markdown extends IPSModule
         return $formActions;
     }
 
-    protected function ProcessHookData()
+    protected function ProcessHookData(): void
     {
         $secrets = [$this->ReadPropertyString('hook_password')];
         $this->SendDebug(__FUNCTION__, '_SERVER=' . $this->MaskSecrets($_SERVER, $secrets), 0);
@@ -611,7 +611,7 @@ class Markdown extends IPSModule
         return $r;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->LocalRequestAction($ident, $value)) {
             return;
