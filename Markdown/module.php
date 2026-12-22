@@ -228,18 +228,6 @@ class Markdown extends IPSModuleStrict
             return $formElements;
         }
 
-        $hook_user = $this->ReadPropertyString('hook_user');
-        $hook_password = $this->ReadPropertyString('hook_password');
-        $hook_unprotected = $this->ReadPropertyString('hook') != '' && ($hook_user == '' || $hook_password == '');
-
-        if ($hook_unprotected) {
-            $formElements[] = [
-                'type'    => 'Label',
-                'bold'    => true,
-                'caption' => 'Attention: the webhook is currently not protected by user and password and therefore accessible to anyone (e.g. via the Connect address)!'
-            ];
-        }
-
         $formElements[] = [
             'type'    => 'CheckBox',
             'name'    => 'module_disable',
@@ -248,7 +236,6 @@ class Markdown extends IPSModuleStrict
 
         $formElements[] = [
             'type'     => 'ExpansionPanel',
-            'expanded' => $hook_unprotected,
             'items'    => [
                 [
                     'type'     => 'ValidationTextBox',
@@ -265,6 +252,10 @@ class Markdown extends IPSModuleStrict
                     'type'    => 'PasswordTextBox',
                     'name'    => 'hook_password',
                     'caption' => 'Password'
+                ],
+                [
+                    'type'    => 'Label',
+                    'caption' => 'Without user and password, the editor can only be used via "Open editor" in the expert area (access key, valid for 8 hours).'
                 ],
             ],
             'caption' => 'Access to webhook',
@@ -393,11 +384,9 @@ class Markdown extends IPSModuleStrict
             }
             $url = rtrim($url, '/') . $hook . '/editor';
 
-            // zeitlich begrenzter Zugangsschlüssel statt Benutzer/Passwort in der URL (wird z. B. von Safari/iOS ignoriert)
-            $token = '';
-            if ($this->ReadPropertyString('hook_user') != '' || $this->ReadPropertyString('hook_password') != '') {
-                $token = $this->GetEditorToken();
-            }
+            // zeitlich begrenzter Zugangsschlüssel; ohne Benutzer/Passwort der einzige Zugang zum Editor,
+            // mit Benutzer/Passwort statt der Zugangsdaten in der URL (wird z. B. von Safari/iOS ignoriert)
+            $token = $this->GetEditorToken();
 
             $markdown_options = [];
             $items = $this->GetItems();
@@ -443,14 +432,14 @@ class Markdown extends IPSModuleStrict
             ];
         }
 
-        $expert_items[] = $this->GetInformationFormItem();
-
-        $formActions[] = [
-            'type'      => 'ExpansionPanel',
-            'caption'   => 'Expert area',
-            'expanded'  => false,
-            'items'     => $expert_items,
-        ];
+        if ($expert_items != []) {
+            $formActions[] = [
+                'type'      => 'ExpansionPanel',
+                'caption'   => 'Expert area',
+                'expanded'  => false,
+                'items'     => $expert_items,
+            ];
+        }
 
         $formActions[] = $this->GetReferencesFormAction();
 
@@ -471,25 +460,30 @@ class Markdown extends IPSModuleStrict
 
         $hook_user = $this->ReadPropertyString('hook_user');
         $hook_password = $this->ReadPropertyString('hook_password');
+        // Zugangsschlüssel aus "Editor öffnen"
         $editor_token = '';
+        $token = (string) ($_GET['token'] ?? '');
+        $token_ok = $this->CheckEditorToken($token);
+        if ($token_ok) {
+            $editor_token = $token;
+        }
         if ($hook_user != '' || $hook_password != '') {
             $auth_user = (string) ($_SERVER['PHP_AUTH_USER'] ?? '');
             $auth_pw = (string) ($_SERVER['PHP_AUTH_PW'] ?? '');
             // Vergleich in konstanter Zeit
             $user_ok = hash_equals($hook_user, $auth_user);
             $pw_ok = hash_equals($hook_password, $auth_pw);
-            // alternativ Zugangsschlüssel aus "Editor öffnen"
-            $token = (string) ($_GET['token'] ?? '');
-            $token_ok = $this->CheckEditorToken($token);
-            if ($token_ok) {
-                $editor_token = $token;
-            }
             if (($user_ok == false || $pw_ok == false) && $token_ok == false) {
                 header('WWW-Authenticate: Basic Realm="Markdown WebHook"');
                 header('HTTP/1.0 401 Unauthorized');
                 echo 'Authorization required';
                 return;
             }
+        } elseif ($token_ok == false) {
+            // ohne Benutzer/Passwort nur mit Zugangsschlüssel (sonst könnte jeder die Texte lesen und überschreiben)
+            http_response_code(403);
+            echo 'Access only via "Open editor" in the instance configuration';
+            return;
         }
 
         $uri = $_SERVER['REQUEST_URI'];

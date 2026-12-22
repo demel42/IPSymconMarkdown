@@ -53,7 +53,7 @@ Als Einstellungen stehen in _opts_ zur Verfügung, Beschreibung siehe _Propertie
 |                            |         |                | |
 | Zugriff zum Webhook        |         |                | |
 | ... Webhook-Pfad           | string  | /hook/Markdown | muss geändert werden, wenn es mehr als eine Instanz gibt |
-| ... Benutzerkennung        | string  |                | optionale Benutzerkennung zur Authentifizierung (dringend empfohlen: ohne Benutzerkennung und Passwort ist der Webhook ungeschützt, das Formular weist dann direkt unter der Titelzeile darauf hin) |
+| ... Benutzerkennung        | string  |                | optionale Benutzerkennung zur Authentifizierung per _BasicAuth_; ohne Benutzerkennung und Passwort ist der Editor nur über _Editor öffnen_ (mit Zugangsschlüssel) erreichbar |
 | ... Passwort               | string  |                | optionales Passwort zur Authentifizierung |
 |                            |         |                | |
 | Einträge                   | array   |                | Definition zulässiger Variablen |
@@ -91,7 +91,7 @@ Um die Erfassung solcher Texte maximal zu unterstützen kann ein Editor aufgeruf
 `<IPSymcon-URL>:<Port>/hook/Markdown/editor?<ID der Markdown-Variable>&<ID der HTML-Variable>`
 
 Es wird überprüft, ob die Markdown-Variable in der Instanz konfiguriert ist und ob die HTML-Variable dazu passt.
-Zudem kann der Zugriff auf diesen Webhook per _BasicAuth_ abgesichert werden. Sollte es den Bedarf geben, in einer Installation unterschiedliche Berechtigungen
+Der Zugriff erfordert immer eine Berechtigung: entweder den Zugangsschlüssel aus _Editor öffnen_ (Parameter `token`) oder, falls eingerichtet, Benutzerkennung und Passwort per _BasicAuth_. Ohne beides wird der Aufruf abgewiesen; so kann niemand über die Connect-Adresse die Texte lesen oder überschreiben. Sollte es den Bedarf geben, in einer Installation unterschiedliche Berechtigungen
 zu vergeben, können weitere Instanzen angelegt werden, die getrennt konfiguriert werden.
 
 Mit einer String-Variable mit dem Variablenprofil "~HTMLBox" mit einem der folgenden Inhalte kann der Editor für eine bestimmte Variable aufgerufen werden:
@@ -114,7 +114,7 @@ Anmerkung (aus Erfahrung): die mit spitzen Klammern gekennzeichneten \<Platzhalt
 
 | Bezeichnung                | Beschreibung |
 | :------------------------- | :----------- |
-| Editor öffnen              | Editor für die ausgewählte Variable öffnen, dabei wird vorzugsweise die _ipmagic-URL_ verwendet; sind Benutzerkennung/Passwort gesetzt, enthält die URL statt dieser einen zeitlich begrenzten Zugangsschlüssel (`token`, 8 Stunden ab dem letzten Öffnen der Konfiguration, geht bei einem Neustart verloren), sodass der Browser nicht nach den Zugangsdaten fragt |
+| Editor öffnen              | Editor für die ausgewählte Variable öffnen, dabei wird vorzugsweise die _ipmagic-URL_ verwendet; die URL enthält einen zeitlich begrenzten Zugangsschlüssel (`token`, 8 Stunden ab dem letzten Öffnen der Konfiguration, geht bei einem Neustart verloren); ohne Benutzerkennung/Passwort ist das der einzige Zugang, sonst fragt der Browser damit nicht nach den Zugangsdaten |
 | Experten-Bereich | Modul-Informationen, Ressourcenverbrauch |
 
 ### Variablenprofile

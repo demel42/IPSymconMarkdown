@@ -1,5 +1,10 @@
 # Versions-Historie
 
+- 2.0.1 @ 22.12.2026 11:49
+  - Fix: ohne Benutzer und Passwort ist der Editor (Laden/Speichern) nur noch mit dem Zugangsschlüssel aus „Editor öffnen“ erreichbar
+  - Änderung: Konfigurationsformular – Modul-Informationen und Ressourcenverbrauch im Panel „Protokollierung und Debug“
+  - update submodule CommonStubs
+
 - 2.0 @ 20.12.2026 13:33
   - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
     - WebHook werden direkt bei Symcon registriert; die bisherigen Einträge in der WebHook-Control werden automatisch entfernt
