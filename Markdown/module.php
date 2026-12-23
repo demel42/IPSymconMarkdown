@@ -12,6 +12,9 @@ class Markdown extends IPSModuleStrict
     use Markdown\StubsCommonLib;
     use MarkdownLocalLib;
 
+    // höchstens so viele Bytes nimmt "save" an
+    private static $hook_maxlen = 1048576;
+
     public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
@@ -545,7 +548,7 @@ class Markdown extends IPSModuleStrict
                     'text'      => GetValueString($markdown_varID),
                     'timestamp' => $timestamp,
                 ];
-                $this->SendDebug(__FUNCTION__, '... data=' . print_r($data, true), 0);
+                $this->SendDebug(__FUNCTION__, '... data=' . $this->MaskSecrets($data, [$hook_password, $editor_token]), 0);
                 $ret = json_encode($data);
                 break;
             case 'save':
@@ -557,8 +560,13 @@ class Markdown extends IPSModuleStrict
 
                 $i = $this->CheckHookVariables($items, $markdown_varID, $html_varID);
 
-                $data = file_get_contents('php://input');
-                $this->SendDebug(__FUNCTION__, '... got data="' . $data . '"', 0);
+                $data = (string) file_get_contents('php://input', false, null, 0, self::$hook_maxlen + 1);
+                if (strlen($data) > self::$hook_maxlen) {
+                    $this->SendDebug(__FUNCTION__, '.... data exceeds ' . self::$hook_maxlen . ' bytes', 0);
+                    http_response_code(413);
+                    die('Payload too large');
+                }
+                $this->SendDebug(__FUNCTION__, '... got data="' . $this->MaskSecrets($data, [$hook_password, $editor_token]) . '"', 0);
 
                 $markdown = null;
                 $jdata = @json_decode((string) $data, true);
@@ -570,19 +578,19 @@ class Markdown extends IPSModuleStrict
                     http_response_code(400);
                     die('Invalid data!');
                 }
-                $this->SendDebug(__FUNCTION__, '... markdown="' . $markdown . '"', 0);
+                $this->SendDebug(__FUNCTION__, '... markdown="' . $this->MaskSecrets($markdown, [$hook_password, $editor_token]) . '"', 0);
                 SetValueString($markdown_varID, $markdown);
 
                 if ($this->IsValidID($html_varID)) {
                     $html = $this->Convert2HTML($markdown, []);
-                    $this->SendDebug(__FUNCTION__, '... html="' . $html . '"', 0);
+                    $this->SendDebug(__FUNCTION__, '... html="' . $this->MaskSecrets($html, [$hook_password, $editor_token]) . '"', 0);
                     SetValueString($html_varID, $html);
                 }
 
                 $data = [
                     'status' => 'OK',
                 ];
-                $this->SendDebug(__FUNCTION__, '... data=' . print_r($data, true), 0);
+                $this->SendDebug(__FUNCTION__, '... data=' . $this->MaskSecrets($data, [$hook_password, $editor_token]), 0);
                 $ret = json_encode($data);
                 break;
             default:

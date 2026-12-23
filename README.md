@@ -91,7 +91,7 @@ Um die Erfassung solcher Texte maximal zu unterstützen kann ein Editor aufgeruf
 `<IPSymcon-URL>:<Port>/hook/Markdown/editor?<ID der Markdown-Variable>&<ID der HTML-Variable>`
 
 Es wird überprüft, ob die Markdown-Variable in der Instanz konfiguriert ist und ob die HTML-Variable dazu passt.
-Der Zugriff erfordert immer eine Berechtigung: entweder den Zugangsschlüssel aus _Editor öffnen_ (Parameter `token`) oder, falls eingerichtet, Benutzerkennung und Passwort per _BasicAuth_. Ohne beides wird der Aufruf abgewiesen; so kann niemand über die Connect-Adresse die Texte lesen oder überschreiben. Sollte es den Bedarf geben, in einer Installation unterschiedliche Berechtigungen
+Der Zugriff erfordert immer eine Berechtigung: entweder den Zugangsschlüssel aus _Editor öffnen_ (Parameter `token`) oder, falls eingerichtet, Benutzerkennung und Passwort per _BasicAuth_. Ohne beides wird der Aufruf abgewiesen; so kann niemand über die Connect-Adresse die Texte lesen oder überschreiben. Beim Speichern werden höchstens 1 MB angenommen. Sollte es den Bedarf geben, in einer Installation unterschiedliche Berechtigungen
 zu vergeben, können weitere Instanzen angelegt werden, die getrennt konfiguriert werden.
 
 Mit einer String-Variable mit dem Variablenprofil "~HTMLBox" mit einem der folgenden Inhalte kann der Editor für eine bestimmte Variable aufgerufen werden:

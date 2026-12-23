@@ -1,5 +1,9 @@
 # Versions-Historie
 
+- 2.0.2 @ 23.12.2026 14:46
+  - Fix: Größe der Daten beim Speichern aus dem Editor begrenzt (1 MB)
+  - Änderung: Anfragedaten im Debug maskiert
+
 - 2.0.1 @ 22.12.2026 11:49
   - Fix: ohne Benutzer und Passwort ist der Editor (Laden/Speichern) nur noch mit dem Zugangsschlüssel aus „Editor öffnen“ erreichbar
   - Änderung: Konfigurationsformular – Modul-Informationen und Ressourcenverbrauch im Panel „Protokollierung und Debug“
