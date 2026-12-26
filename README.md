@@ -54,7 +54,7 @@ Als Einstellungen stehen in _opts_ zur Verfügung, Beschreibung siehe _Propertie
 | Zugriff zum Webhook        |         |                | |
 | ... Webhook-Pfad           | string  | /hook/Markdown | muss geändert werden, wenn es mehr als eine Instanz gibt |
 | ... Benutzerkennung        | string  |                | optionale Benutzerkennung zur Authentifizierung per _BasicAuth_; ohne Benutzerkennung und Passwort ist der Editor nur über _Editor öffnen_ (mit Zugangsschlüssel) erreichbar |
-| ... Passwort               | string  |                | optionales Passwort zur Authentifizierung |
+| ... Passwort               | string  |                | optionales Passwort zur Authentifizierung; verdeckt, mit _einblenden_ lesbar |
 |                            |         |                | |
 | Einträge                   | array   |                | Definition zulässiger Variablen |
 | ... Markdown-Variable      | integer | 1              | Variable mit dem Markdown-Code _[1]_ |
@@ -91,7 +91,7 @@ Um die Erfassung solcher Texte maximal zu unterstützen kann ein Editor aufgeruf
 `<IPSymcon-URL>:<Port>/hook/Markdown/editor?<ID der Markdown-Variable>&<ID der HTML-Variable>`
 
 Es wird überprüft, ob die Markdown-Variable in der Instanz konfiguriert ist und ob die HTML-Variable dazu passt.
-Der Zugriff erfordert immer eine Berechtigung: entweder den Zugangsschlüssel aus _Editor öffnen_ (Parameter `token`) oder, falls eingerichtet, Benutzerkennung und Passwort per _BasicAuth_. Ohne beides wird der Aufruf abgewiesen; so kann niemand über die Connect-Adresse die Texte lesen oder überschreiben. Beim Speichern werden höchstens 1 MB angenommen. Sollte es den Bedarf geben, in einer Installation unterschiedliche Berechtigungen
+Der Zugriff erfordert immer eine Berechtigung: entweder den Zugangsschlüssel aus _Editor öffnen_ (Parameter `token`) oder, falls eingerichtet, Benutzerkennung und Passwort per _BasicAuth_. Ohne beides wird der Aufruf abgewiesen; so kann niemand über die Connect-Adresse die Texte lesen oder überschreiben. Beim Speichern werden höchstens 1 MB angenommen. Ist der WebHook nicht registriert oder einer anderen Instanz zugeordnet, weist ein Hinweis oben im Formular darauf hin. Sollte es den Bedarf geben, in einer Installation unterschiedliche Berechtigungen
 zu vergeben, können weitere Instanzen angelegt werden, die getrennt konfiguriert werden.
 
 Mit einer String-Variable mit dem Variablenprofil "~HTMLBox" mit einem der folgenden Inhalte kann der Editor für eine bestimmte Variable aufgerufen werden:

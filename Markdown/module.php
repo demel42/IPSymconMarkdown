@@ -231,6 +231,18 @@ class Markdown extends IPSModuleStrict
             return $formElements;
         }
 
+        $hook = $this->ReadPropertyString('hook');
+        if ($this->ReadPropertyBoolean('module_disable') == false && $hook != '') {
+            $hint = $this->HookOwnerHint($hook);
+            if ($hint != '') {
+                $formElements[] = [
+                    'type'    => 'Label',
+                    'bold'    => true,
+                    'caption' => $hint,
+                ];
+            }
+        }
+
         $formElements[] = [
             'type'    => 'CheckBox',
             'name'    => 'module_disable',
@@ -251,11 +263,7 @@ class Markdown extends IPSModuleStrict
                     'name'    => 'hook_user',
                     'caption' => 'User'
                 ],
-                [
-                    'type'    => 'PasswordTextBox',
-                    'name'    => 'hook_password',
-                    'caption' => 'Password'
-                ],
+                $this->GetSecretFormItem('hook_password', 'Password'),
                 [
                     'type'    => 'Label',
                     'caption' => 'Without user and password, the editor can only be used via "Open editor" in the expert area (access key, valid for 8 hours).'

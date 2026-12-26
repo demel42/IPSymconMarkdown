@@ -1,5 +1,13 @@
 # Versions-Historie
 
+- 2.0.3 @ 26.12.2026 14:28
+  - Neu: Hinweis im Formular, wenn der WebHook nicht registriert oder einer anderen Instanz zugeordnet ist
+  - Neu: WebHook-Passwort im Formular verdeckt, mit _einblenden_ lesbar
+  - interne Änderungen
+    - Übersetzungsdateien: eindeutige Gliederungs-Marker (gültiges JSON)
+  - update submodule CommonStubs
+    - Zuordnung des WebHooks prüfbar, Listen im Formular (Referenzen, Ressourcenverbrauch) 5 bis 20 Zeilen hoch
+
 - 2.0.2 @ 23.12.2026 14:46
   - Fix: Größe der Daten beim Speichern aus dem Editor begrenzt (1 MB)
   - Änderung: Anfragedaten im Debug maskiert

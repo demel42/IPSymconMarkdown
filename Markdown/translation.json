@@ -3,7 +3,7 @@
 		"de": {
 			"Markdown convert to HTML": "Markdown in HTML konvertieren",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
 			"Webhook is already used": "Webhook wird bereits verwendet",
 			"Markdown variable of item {$idx} must be type string": "Markdown-Variable des Eintrags {$idx} muss vom Typ String sein",
 			"Markdown variable of item {$idx} isn't specified": "Markdown-Variable des Eintrags {$idx} ist nicht spezifiziert",
